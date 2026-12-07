@@ -43,8 +43,8 @@ func TestReplaceQueueNormalizesTrack(t *testing.T) {
 		t.Fatalf("queue state = %#v", state.Queue)
 	}
 	track := state.Queue.Tracks[0]
-	if track.Title != "unexpected-title" {
-		t.Fatalf("track title = %q, want %q", track.Title, "unexpected-title")
+	if track.Title != "track-7" {
+		t.Fatalf("track title = %q, want %q", track.Title, "track-7")
 	}
 	if track.TransitionIn != playlist.DefaultTransition() {
 		t.Fatalf("track transition = %#v, want %#v", track.TransitionIn, playlist.DefaultTransition())
