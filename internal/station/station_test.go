@@ -33,6 +33,39 @@ func TestReplaceQueueRevisionAndLimit(t *testing.T) {
 	}
 }
 
+func TestReplaceQueueNormalizesTrack(t *testing.T) {
+	radioStation := newStationForTest(t)
+	state, err := radioStation.ReplaceQueue(1, []playlist.Track{testTrack("7")}, "req-1")
+	if err != nil {
+		t.Fatalf("replace queue: %v", err)
+	}
+	if state.Queue.Revision != 1 || len(state.Queue.Tracks) != 1 {
+		t.Fatalf("queue state = %#v", state.Queue)
+	}
+	track := state.Queue.Tracks[0]
+	if track.Title != "unexpected-title" {
+		t.Fatalf("track title = %q, want %q", track.Title, "unexpected-title")
+	}
+	if track.TransitionIn != playlist.DefaultTransition() {
+		t.Fatalf("track transition = %#v, want %#v", track.TransitionIn, playlist.DefaultTransition())
+	}
+}
+
+func TestReplaceQueueRejectsTrackWithoutBucket(t *testing.T) {
+	radioStation := newStationForTest(t)
+	track := playlist.Track{
+		ItemID: "invalid",
+		Media:  playlist.MediaRef{ObjectKey: "track-invalid.mp3"},
+	}
+	state, err := radioStation.ReplaceQueue(1, []playlist.Track{track}, "req-1")
+	if err == nil || err.Error() != "media.bucket is required" {
+		t.Fatalf("replace queue error = %v, want media.bucket is required", err)
+	}
+	if state.Queue.Revision != 0 || len(state.Queue.Tracks) != 0 {
+		t.Fatalf("queue changed after invalid track: %#v", state.Queue)
+	}
+}
+
 func TestAnnouncementDeduplication(t *testing.T) {
 	radioStation := newStationForTest(t)
 	announcement := playlist.Announcement{
